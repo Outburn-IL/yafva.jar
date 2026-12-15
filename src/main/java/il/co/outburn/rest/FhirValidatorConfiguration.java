@@ -3,6 +3,7 @@ package il.co.outburn.rest;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -39,6 +40,45 @@ public class FhirValidatorConfiguration {
     List<String> ig = new ArrayList<>();
     public void setIg(List<String> value) {
         ig = value;
+    }
+
+    /**
+     * Value of {@link #thoVersion} and {@link #extensionsVersion} that selects the version
+     * the official validator CLI uses. Same effect as no value.
+     */
+    public static final String DEFAULT_PACKAGE_VERSION = "default";
+
+    /**
+     * Value of {@link #thoVersion} and {@link #extensionsVersion} that stops the package from loading.
+     */
+    public static final String NO_PACKAGE_VERSION = "none";
+
+    /**
+     * Version of the HL7 Terminology package (hl7.terminology.r3/r4/r5, as the FHIR version needs)
+     * to load. No value or "default": the version that the validator CLI uses. "none": not loaded.
+     */
+    @Setter
+    String thoVersion;
+    public String getThoVersion() {
+        return resolvePackageVersion(thoVersion, Constants.THO_WORKING_VERSION);
+    }
+
+    /**
+     * Version of the FHIR Extensions package (hl7.fhir.uv.extensions.r3/r4/r5, as the FHIR version needs)
+     * to load. No value or "default": the version that the validator CLI uses. "none": not loaded.
+     */
+    @Setter
+    String extensionsVersion;
+    public String getExtensionsVersion() {
+        return resolvePackageVersion(extensionsVersion, Constants.EXTENSIONS_WORKING_VERSION);
+    }
+
+    static String resolvePackageVersion(String value, String defaultVersion) {
+        if (value == null || value.isBlank() || DEFAULT_PACKAGE_VERSION.equalsIgnoreCase(value.trim()))
+            return defaultVersion;
+        if (NO_PACKAGE_VERSION.equalsIgnoreCase(value.trim()))
+            return null;
+        return value.trim();
     }
 
     /**
@@ -182,6 +222,8 @@ public class FhirValidatorConfiguration {
         return List.of(
             "FHIR Version: " + getSv(),
             "Implementation Guides: " + ig,
+            "HL7 Terminology (THO) Version: " + getThoVersion(),
+            "FHIR Extensions Package Version: " + getExtensionsVersion(),
             "Terminology Server URL: " + getTxServer(),
             "Terminology Server Log: " + getTxLog(),
             "Settings File Path: " + getSettingsFilePath(),

@@ -35,6 +35,8 @@ validator:
   sv: '4.0.1'
   ig:
     - 'hl7.fhir.r4.examples#4.0.1'
+  tho-version: # empty or 'default': CLI version (6.2.0); 'none': not loaded; or a version
+  extensions-version: # empty or 'default': CLI version (5.2.0); 'none': not loaded; or a version
   tx-server: 'https://tx.fhir.org/r4'
   tx-log:
   settings-file-path:
