@@ -115,6 +115,8 @@ public class FhirValidatorApplication {
                 .withTxServer(configuration.getTxServer(), configuration.getTxLog(), null, true)
                 .withCanRunWithoutTerminologyServer(canRunWithoutTerminologyServer)
                 .withLoggingService(loggingService)
+                .withThoVersion(configuration.getThoVersion())
+                .withExtensionsVersion(configuration.getExtensionsVersion())
                 .withDefaultInstanceValidatorParameters(instanceValidatorParameters);
 
         log.info("Core package: {}", corePackage);

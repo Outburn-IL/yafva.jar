@@ -110,6 +110,22 @@ The application.yaml file contains several main sections for configuring differe
   - 'il.core.fhir.r4#0.17.5'
   - 'hl7.fhir.us.core#6.1.0'
 
+### validator.tho-version
+- **Type**: String
+- **Required**: No
+- **Default**: the version that the official validator CLI loads (`6.2.0` with the current validator library)
+- **Description**: Version of the HL7 Terminology (THO) package to load. The package matches the FHIR version: `hl7.terminology.r3`, `hl7.terminology.r4` (R4 and R4B) or `hl7.terminology.r5` (R5 and later). No value or `default`: the CLI version. `none`: the package is not loaded.
+- **Example Values**: 'default', '6.2.0', 'none'
+- **Note**: Loaded by default since this change, as in the official validator CLI. For an offline image, use a fixed version. To keep the earlier behavior, set `none`.
+
+### validator.extensions-version
+- **Type**: String
+- **Required**: No
+- **Default**: the version that the official validator CLI loads (`5.2.0` with the current validator library)
+- **Description**: Version of the FHIR Extensions package to load. The package matches the FHIR version: `hl7.fhir.uv.extensions.r3`, `hl7.fhir.uv.extensions.r4` (R4 and R4B) or `hl7.fhir.uv.extensions.r5` (R5 and later). No value or `default`: the CLI version. `none`: the package is not loaded.
+- **Example Values**: 'default', '5.2.0', 'none'
+- **Note**: Loaded by default since this change, as in the official validator CLI. If you list the same package in `validator.ig`, set `none` here, or both versions are loaded. To keep the earlier behavior, set `none`.
+
 ### validator.tx-server
 - **Type**: String
 - **Required**: No
