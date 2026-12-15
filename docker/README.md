@@ -42,6 +42,33 @@ docker-compose up
 docker run -p 8080:8080 yafva-jar:latest
 ```
 
+## Baking FHIR packages into the image (offline use)
+
+By default, the validator downloads the FHIR packages on the first start. To run without network access (air-gapped), bake the packages into a derived image. Set `validator.warm-up=true`: the validator then loads the core package and all IGs into the package cache (`/home/app/.fhir/packages`), and exits. The build fails if a package cannot be loaded.
+
+`application.yaml`:
+```yaml
+validator:
+  sv: '4.0.1'
+  ig:
+    - 'il.core.fhir.r4#0.17.5'   # always pin a version
+  tx-server: ''                  # no terminology server when offline
+```
+
+`Dockerfile`:
+```dockerfile
+FROM outburnltd/yafva.jar:latest
+COPY --chown=10001:10001 application.yaml /app/application.yaml
+RUN java -jar /app/yafva.jar --validator.warm-up=true
+```
+
+Rules for an offline image:
+- **Pin all IG versions.** With no version, `#current` or `#dev`, the validator asks the package servers for the newest version at each start. With network access, it downloads a newer package than the baked one. Without network, it uses the newest cached copy.
+- **Bake with the same image version that you run.** A different validator version can use a different cache format, and then it deletes or re-indexes the cache at startup.
+- **Do not mount a volume over `/home/app/.fhir`.** The volume hides the baked cache.
+- **Set `tx-server` to empty.** Code validation against a terminology server (LOINC, SNOMED CT and others) is then not available.
+- **Optional:** to stop all network calls (and their timeouts), use a FHIR settings file with `"prohibitNetworkAccess": true` (see `validator.settings-file-path` in [CONFIGURATION.md](../docs/CONFIGURATION.md)). Give it only at runtime, not during the warm-up.
+
 ## Kubernetes Deployment
 
 The application is now optimized for Kubernetes deployment with:
