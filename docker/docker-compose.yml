@@ -8,7 +8,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./fhir:/home/yafva/.fhir
+      - ./fhir:/home/app/.fhir
       - ./application.yaml:/app/application.yaml
     environment:
       - JAVA_TOOL_OPTIONS=-Xmx2g -Xms512m
