@@ -209,6 +209,11 @@ The application.yaml file contains several main sections for configuring differe
 - **Default**: false
 - **Description**: When show-times is set, the validator will produce a line in the output.
 
+### validator.warm-up
+- **Type**: Boolean
+- **Default**: false
+- **Description**: Warm-up mode. The application starts without a web server, loads the core package and all IGs (with their dependencies) into the local package cache, then exits with code 0. If a package cannot be loaded, it exits with a non-zero code. Use it to bake FHIR packages into a Docker image for offline use. See [Baking FHIR packages into the image](../docker/README.md#baking-fhir-packages-into-the-image-offline-use).
+
 ## Configuration Examples
 
 ### Basic Configuration

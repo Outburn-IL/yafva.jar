@@ -16,6 +16,7 @@ import org.hl7.fhir.validation.service.utils.ValidationLevel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,7 +44,27 @@ public class FhirValidatorApplication {
     public static void main(String[] args) {
         readAndExecuteParams(args);
         FhirValidatorApplication.redirectStdStreamsToLog(true);
-        SpringApplication.run(FhirValidatorApplication.class, args);
+        var application = new SpringApplication(FhirValidatorApplication.class);
+        var warmUpListener = new WarmUpListener();
+        application.addListeners(warmUpListener);
+
+        ConfigurableApplicationContext context;
+        try {
+            context = application.run(args);
+        } catch (RuntimeException ex) {
+            if (warmUpListener.isActive()) {
+                // Exit explicitly: leftover non-daemon threads must not keep a failed warm-up (e.g. a Docker build) alive.
+                log.error("Warm-up failed", ex);
+                System.exit(1);
+            }
+            throw ex;
+        }
+
+        if (warmUpListener.isActive()) {
+            // The default ValidationEngine is created in the constructor, so all packages are now in the cache.
+            log.info("Warm-up finished: FHIR packages are in the local package cache. Exiting.");
+            System.exit(SpringApplication.exit(context));
+        }
     }
 
     private static void readAndExecuteParams(String[] args) {

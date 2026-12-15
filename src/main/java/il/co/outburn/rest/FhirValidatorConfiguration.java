@@ -164,6 +164,15 @@ public class FhirValidatorConfiguration {
     String bestPracticeLevel = "warning";
 
     /**
+     * Warm-up mode: load all packages into the local package cache, then exit.
+     * No web server is started. Use it to bake packages into a Docker image.
+     * Read by {@link WarmUpListener}; declared here for configuration metadata.
+     */
+    @Getter
+    @Setter
+    Boolean warmUp = false;
+
+    /**
      * Returns the core package for the specified FHIR version.
      */
     public String getCorePackage() {
@@ -195,7 +204,8 @@ public class FhirValidatorConfiguration {
             "Validation Level: " + level,
             "Best Practice Level: " + bestPracticeLevel,
             "Verbose Output: " + verbose,
-            "Show Processing Times: " + showTimes
+            "Show Processing Times: " + showTimes,
+            "Warm-up Mode: " + warmUp
         );
     }
 }
